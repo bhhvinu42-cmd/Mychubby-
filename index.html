@@ -1,230 +1,871 @@
-<!doctype html>
-<html lang="hi">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chubby</title>
-<link rel="manifest" href="/manifest.json">
-  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Chubby - Your AI Companion</title>
 
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#efeae2;
+:root{
+--bg:#10091c;
+--panel:#1b102d;
+--panel2:#281643;
+--text:#fff;
+--muted:#b9a9ce;
+--bot:#26183a;
+--border:rgba(255,255,255,.09);
 }
+
+body.light{
+--bg:#f4effc;
+--panel:#fff;
+--panel2:#eee5fa;
+--text:#20162d;
+--muted:#73657f;
+--bot:#fff;
+--border:rgba(60,20,90,.1);
+}
+
+html,body{
+width:100%;
+height:100%;
+overflow:hidden;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+
+button,textarea{font-family:inherit}
+button{cursor:pointer;border:0}
 
 .app{
-  height:100vh;
-  max-width:720px;
-  margin:auto;
-  display:flex;
-  flex-direction:column;
+height:100dvh;
+max-width:600px;
+margin:auto;
+display:flex;
+flex-direction:column;
+position:relative;
+overflow:hidden;
+background:
+radial-gradient(circle at 90% 10%,rgba(168,85,247,.16),transparent 28%),
+var(--bg);
 }
+
+/* HEADER */
 
 .header{
-  background:#008069;
-  color:white;
-  padding:15px;
+padding:calc(14px + env(safe-area-inset-top)) 16px 14px;
+background:linear-gradient(135deg,#4c1d95,#7c3aed,#9333ea);
+box-shadow:0 5px 25px rgba(0,0,0,.25);
 }
 
-.header b{
-  font-size:20px;
+.topbar{
+display:flex;
+align-items:center;
+justify-content:space-between;
 }
 
-.header small{
-  display:block;
-  margin-top:3px;
+.profile{
+display:flex;
+align-items:center;
+gap:11px;
+}
+
+.avatar{
+width:46px;
+height:46px;
+display:grid;
+place-items:center;
+border-radius:50%;
+font-size:23px;
+background:linear-gradient(135deg,#f0abfc,#c084fc);
+border:2px solid rgba(255,255,255,.7);
+}
+
+.name{
+font-size:19px;
+font-weight:700;
+}
+
+.status{
+margin-top:3px;
+font-size:12px;
+color:#e9d5ff;
+}
+
+.actions{
+display:flex;
+gap:8px;
+}
+
+.iconbtn{
+width:40px;
+height:40px;
+border-radius:50%;
+font-size:18px;
+color:white;
+background:rgba(255,255,255,.14);
 }
 
 .notice{
-  background:#fff3cd;
-  color:#665500;
-  text-align:center;
-  font-size:12px;
-  padding:7px;
+padding:7px 12px;
+text-align:center;
+font-size:11px;
+color:var(--muted);
+background:rgba(168,85,247,.1);
+border-bottom:1px solid var(--border);
 }
+
+/* CHAT */
 
 .chat{
-  flex:1;
-  overflow-y:auto;
-  padding:14px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
+flex:1;
+overflow-y:auto;
+padding:18px 14px 25px;
+scroll-behavior:smooth;
 }
 
-.message{
-  max-width:82%;
-  padding:10px 12px;
-  border-radius:10px;
-  line-height:1.4;
-  white-space:pre-wrap;
+.date{
+width:max-content;
+margin:0 auto 18px;
+padding:6px 12px;
+font-size:11px;
+border-radius:14px;
+background:var(--panel2);
+color:var(--muted);
 }
 
-.bhumi{
-  align-self:flex-start;
-  background:white;
+.row{
+display:flex;
+margin-bottom:13px;
 }
 
-.me{
-  align-self:flex-end;
-  background:#d9fdd3;
+.row.me{
+justify-content:flex-end;
 }
 
-.bottom{
-  display:flex;
-  gap:8px;
-  background:#f0f2f5;
-  padding:10px;
+.bubble{
+max-width:82%;
+padding:11px 13px 7px;
+border-radius:17px;
+font-size:15px;
+line-height:1.42;
+word-break:break-word;
+box-shadow:0 4px 13px rgba(0,0,0,.12);
 }
 
-.bottom input{
-  flex:1;
-  border:none;
-  outline:none;
-  padding:13px 16px;
-  border-radius:25px;
-  font-size:16px;
+.row.me .bubble{
+color:white;
+background:linear-gradient(135deg,#7c3aed,#a855f7);
+border-bottom-right-radius:5px;
 }
 
-.bottom button{
-  width:48px;
-  height:48px;
-  border:none;
-  border-radius:50%;
-  background:#008069;
-  color:white;
-  font-size:20px;
+.row.bot .bubble{
+color:var(--text);
+background:var(--bot);
+border:1px solid var(--border);
+border-bottom-left-radius:5px;
+}
+
+.time{
+display:block;
+text-align:right;
+font-size:9px;
+opacity:.6;
+margin-top:5px;
+}
+
+/* TYPING */
+
+.typing{
+display:none;
+gap:5px;
+width:max-content;
+margin:0 14px 9px;
+padding:12px 16px;
+border-radius:17px 17px 17px 5px;
+background:var(--bot);
+}
+
+.typing span{
+width:7px;
+height:7px;
+border-radius:50%;
+background:#a855f7;
+animation:bounce 1s infinite;
+}
+
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+
+@keyframes bounce{
+50%{transform:translateY(-5px)}
+}
+
+/* MESSAGE BAR */
+
+.composerWrap{
+padding:8px 10px calc(9px + env(safe-area-inset-bottom));
+background:var(--panel);
+border-top:1px solid var(--border);
+}
+
+.quick{
+display:flex;
+gap:7px;
+overflow-x:auto;
+padding-bottom:8px;
+}
+
+.chip{
+flex:none;
+padding:6px 11px;
+border-radius:18px;
+font-size:11px;
+color:var(--muted);
+background:rgba(124,58,237,.1);
+border:1px solid rgba(168,85,247,.28);
+}
+
+.composer{
+display:flex;
+gap:7px;
+align-items:flex-end;
+}
+
+#messageInput{
+flex:1;
+height:44px;
+max-height:105px;
+resize:none;
+outline:none;
+border-radius:23px;
+border:1px solid var(--border);
+padding:12px 15px;
+font-size:15px;
+color:var(--text);
+background:var(--panel2);
+}
+
+.round{
+width:44px;
+height:44px;
+flex:none;
+border-radius:50%;
+font-size:18px;
+}
+
+.attach{
+background:var(--panel2);
+color:var(--muted);
+}
+
+.send{
+color:white;
+background:linear-gradient(135deg,#7c3aed,#a855f7);
+}
+
+/* THEMES */
+
+.themePanel{
+position:absolute;
+left:0;
+right:0;
+bottom:0;
+z-index:30;
+padding:18px;
+border-radius:24px 24px 0 0;
+background:var(--panel);
+box-shadow:0 -10px 35px rgba(0,0,0,.35);
+transform:translateY(110%);
+transition:.25s;
+}
+
+.themePanel.show{transform:translateY(0)}
+
+.themeGrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:15px;
+}
+
+.themeCard{
+padding:15px;
+border-radius:14px;
+color:var(--text);
+background:var(--panel2);
+border:1px solid var(--border);
+}
+
+.done{
+width:100%;
+margin-top:14px;
+padding:12px;
+border-radius:13px;
+color:white;
+background:#7c3aed;
+}
+
+/* CALL SCREEN */
+
+.callScreen{
+position:absolute;
+inset:0;
+z-index:100;
+display:none;
+flex-direction:column;
+color:white;
+background:
+radial-gradient(circle at 50% 30%,rgba(192,132,252,.32),transparent 28%),
+linear-gradient(160deg,#120722,#3b1265 55%,#170827);
+}
+
+.callScreen.show{display:flex}
+
+.callBack{
+margin:calc(18px + env(safe-area-inset-top)) 0 0 18px;
+width:43px;
+height:43px;
+border-radius:50%;
+font-size:22px;
+color:white;
+background:rgba(255,255,255,.12);
+}
+
+.callContent{
+flex:1;
+display:flex;
+flex-direction:column;
+align-items:center;
+padding-top:15vh;
+}
+
+.callAvatar{
+width:125px;
+height:125px;
+display:grid;
+place-items:center;
+border-radius:50%;
+font-size:55px;
+background:linear-gradient(135deg,#d8b4fe,#9333ea);
+border:4px solid rgba(255,255,255,.25);
+box-shadow:0 0 0 13px rgba(168,85,247,.1);
+}
+
+.callContent h1{
+font-size:29px;
+margin-top:25px;
+}
+
+#callStatus{
+margin-top:8px;
+color:#ddd6fe;
+}
+
+#callTimer{
+display:none;
+margin-top:8px;
+color:#c4b5fd;
+}
+
+.callActions{
+display:flex;
+justify-content:space-evenly;
+padding:22px 10px calc(35px + env(safe-area-inset-bottom));
+}
+
+.callOption{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:8px;
+font-size:12px;
+}
+
+.callBtn{
+width:64px;
+height:64px;
+border-radius:50%;
+font-size:24px;
+color:white;
+background:rgba(255,255,255,.15);
+}
+
+.callBtn.active{
+background:white;
+color:#4c1d95;
+}
+
+.endCall{
+background:#ef4444;
 }
 </style>
 </head>
 
 <body>
 
-<div class="app">
+<main class="app">
 
-<div class="header">
-  <b>Chubby</b>
-  <small>Your AI Companion</small>
-  
+<header class="header">
+<div class="topbar">
+
+<div class="profile">
+<div class="avatar">💜</div>
+<div>
+<div class="name">Chubby</div>
+<div class="status">● Your AI Companion</div>
 </div>
+</div>
+
+<div class="actions">
+<button class="iconbtn" onclick="startCall()">☎</button>
+<button class="iconbtn" onclick="openThemes()">🎨</button>
+</div>
+
+</div>
+</header>
 
 <div class="notice">
-  Bhumi-inspired AI companion. Ye real Bhumi nahi hai.
+Bhumi-inspired AI companion. Ye real Bhumi nahi hai.
 </div>
 
-<div id="chat" class="chat">
-  <div class="message bhumi">
-    Hann yrr 😅 bolo...
-  </div>
+<section class="chat" id="chat">
+<div class="date">Today</div>
+</section>
+
+<div class="typing" id="typing">
+<span></span>
+<span></span>
+<span></span>
 </div>
 
-<form id="form" class="bottom">
-  <input
-    id="input"
-    placeholder="Message..."
-    autocomplete="off"
-  >
-  <button type="submit">➤</button>
-</form>
+<div class="composerWrap">
+
+<div class="quick">
+<button class="chip" onclick="quickSend('Kya kar rhi ho? 😄')">
+Kya kar rhi ho? 😄
+</button>
+
+<button class="chip" onclick="quickSend('Miss kar raha hu 💜')">
+Miss you 💜
+</button>
+
+<button class="chip" onclick="quickSend('Aaj kaise ho?')">
+Aaj kaise ho?
+</button>
+</div>
+
+<div class="composer">
+
+<button class="round attach" onclick="attachInfo()">
+＋
+</button>
+
+<textarea
+id="messageInput"
+placeholder="Message..."
+oninput="resizeInput(this)"
+onkeydown="enterSend(event)"
+></textarea>
+
+<button
+class="round send"
+id="sendBtn"
+onclick="sendMessage()"
+>
+➤
+</button>
 
 </div>
+</div>
+
+<!-- Themes -->
+
+<div class="themePanel" id="themePanel">
+
+<h3>Choose Theme 🎨</h3>
+
+<div class="themeGrid">
+
+<button class="themeCard" onclick="setTheme('purple')">
+💜 Purple
+</button>
+
+<button class="themeCard" onclick="setTheme('light')">
+🤍 Light
+</button>
+
+</div>
+
+<button class="done" onclick="closeThemes()">
+Done
+</button>
+
+</div>
+
+<!-- Voice Call -->
+
+<div class="callScreen" id="callScreen">
+
+<button class="callBack" onclick="endCall()">
+←
+</button>
+
+<div class="callContent">
+
+<div class="callAvatar">💜</div>
+
+<h1>Chubby</h1>
+
+<p id="callStatus">
+Calling...
+</p>
+
+<div id="callTimer">
+00:00
+</div>
+
+</div>
+
+<div class="callActions">
+
+<div class="callOption">
+<button
+class="callBtn"
+id="muteBtn"
+onclick="toggleMute()"
+>
+🎙️
+</button>
+<span>Mute</span>
+</div>
+
+<div class="callOption">
+<button
+class="callBtn"
+id="speakerBtn"
+onclick="toggleSpeaker()"
+>
+🔊
+</button>
+<span>Speaker</span>
+</div>
+
+<div class="callOption">
+<button
+class="callBtn endCall"
+onclick="endCall()"
+>
+☎
+</button>
+<span>End</span>
+</div>
+
+</div>
+</div>
+
+</main>
 
 <script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("messageInput");
+const typing=document.getElementById("typing");
+const sendBtn=document.getElementById("sendBtn");
 
-const form = document.getElementById("form");
-const input = document.getElementById("input");
-const chat = document.getElementById("chat");
+let history=[];
 
-let history = [];
-
-function addMessage(text,type){
-
-  const div=document.createElement("div");
-
-  div.className="message "+type;
-  div.textContent=text;
-
-  chat.appendChild(div);
-
-  chat.scrollTop=chat.scrollHeight;
+function timeNow(){
+return new Date().toLocaleTimeString([],{
+hour:"2-digit",
+minute:"2-digit"
+});
 }
 
-form.addEventListener("submit",async function(e){
+function addMessage(text,who,save=true){
 
-  e.preventDefault();
+const row=document.createElement("div");
+row.className="row "+who;
 
-  const text=input.value.trim();
+const bubble=document.createElement("div");
+bubble.className="bubble";
 
-  if(!text)return;
+const content=document.createElement("div");
+content.textContent=text;
 
-  addMessage(text,"me");
+const time=document.createElement("span");
+time.className="time";
+time.textContent=timeNow();
 
-  input.value="";
+bubble.append(content,time);
+row.appendChild(bubble);
+chat.appendChild(row);
 
-  history.push({
-    role:"user",
-    content:text
-  });
+if(save){
+history.push({text,who});
 
-  const loading=document.createElement("div");
+localStorage.setItem(
+"chubbyMessages",
+JSON.stringify(history)
+);
+}
 
-  loading.className="message bhumi";
-  loading.textContent="...";
+setTimeout(()=>{
+chat.scrollTop=chat.scrollHeight;
+},30);
+}
 
-  chat.appendChild(loading);
+function loadMessages(){
 
-  chat.scrollTop=chat.scrollHeight;
+try{
 
-  try{
+const saved=JSON.parse(
+localStorage.getItem("chubbyMessages") || "[]"
+);
 
-    const response=await fetch("/api/chat2",{
-      
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        messages:history
-      })
-    });
+if(Array.isArray(saved) && saved.length){
 
-    const data=await response.json();
+history=saved;
 
-    if(!response.ok){
-      throw new Error(
-        data.error || "AI request failed"
-      );
-    }
-
-    loading.remove();
-
-    addMessage(data.reply,"bhumi");
-
-    history.push({
-      role:"assistant",
-      content:data.reply
-    });
-
-    history=history.slice(-16);
-
-  }catch(error){
-
-    loading.remove();
-
-    addMessage(
-      "Yrr abhi reply nahi aa pa rha 😅 thodi der baad try kro.",
-      "bhumi"
-    );
-
-    console.error(error);
-  }
-
+saved.forEach(m=>{
+addMessage(m.text,m.who,false);
 });
 
+}else{
+addMessage("Hann yrr 😅 bolo...","bot");
+}
+
+}catch{
+addMessage("Hann yrr 😅 bolo...","bot");
+}
+}
+
+async function sendMessage(custom){
+
+const message=
+typeof custom==="string"
+? custom
+: input.value.trim();
+
+if(!message)return;
+
+addMessage(message,"me");
+
+input.value="";
+resizeInput(input);
+
+typing.style.display="flex";
+sendBtn.disabled=true;
+
+try{
+
+const response=await fetch("/api/chat2",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+message:message
+})
+});
+
+if(!response.ok){
+throw new Error("API "+response.status);
+}
+
+const data=await response.json();
+
+const reply=
+data.reply ||
+data.message ||
+data.response ||
+"Hann yrr 😄";
+
+typing.style.display="none";
+
+addMessage(reply,"bot");
+
+}catch(error){
+
+console.error(error);
+
+typing.style.display="none";
+
+addMessage(
+"Yrr abhi reply nahi aa pa rha 😅 thodi der baad try kro.",
+"bot"
+);
+
+}finally{
+
+sendBtn.disabled=false;
+input.focus();
+
+}
+}
+
+function quickSend(text){
+sendMessage(text);
+}
+
+function enterSend(event){
+
+if(event.key==="Enter" && !event.shiftKey){
+event.preventDefault();
+sendMessage();
+}
+}
+
+function resizeInput(el){
+
+el.style.height="44px";
+
+el.style.height=
+Math.min(el.scrollHeight,105)+"px";
+}
+
+/* THEMES */
+
+function openThemes(){
+document
+.getElementById("themePanel")
+.classList.add("show");
+}
+
+function closeThemes(){
+document
+.getElementById("themePanel")
+.classList.remove("show");
+}
+
+function setTheme(theme){
+
+document.body.classList.toggle(
+"light",
+theme==="light"
+);
+
+localStorage.setItem(
+"chubbyTheme",
+theme
+);
+}
+
+function loadTheme(){
+
+if(
+localStorage.getItem("chubbyTheme")==="light"
+){
+document.body.classList.add("light");
+}
+}
+
+/* CALL */
+
+let callSeconds=0;
+let callInterval=null;
+let connectTimeout=null;
+let muted=false;
+let speaker=false;
+
+function startCall(){
+
+const screen=document.getElementById("callScreen");
+const status=document.getElementById("callStatus");
+const timer=document.getElementById("callTimer");
+
+clearInterval(callInterval);
+clearTimeout(connectTimeout);
+
+callSeconds=0;
+muted=false;
+speaker=false;
+
+document
+.getElementById("muteBtn")
+.classList.remove("active");
+
+document
+.getElementById("speakerBtn")
+.classList.remove("active");
+
+status.textContent="Calling...";
+timer.textContent="00:00";
+timer.style.display="none";
+
+screen.classList.add("show");
+
+connectTimeout=setTimeout(()=>{
+
+status.textContent="Connected";
+timer.style.display="block";
+
+callInterval=setInterval(()=>{
+
+callSeconds++;
+
+const min=String(
+Math.floor(callSeconds/60)
+).padStart(2,"0");
+
+const sec=String(
+callSeconds%60
+).padStart(2,"0");
+
+timer.textContent=min+":"+sec;
+
+},1000);
+
+},1800);
+}
+
+function endCall(){
+
+clearInterval(callInterval);
+clearTimeout(connectTimeout);
+
+callInterval=null;
+connectTimeout=null;
+callSeconds=0;
+
+document
+.getElementById("callScreen")
+.classList.remove("show");
+}
+
+function toggleMute(){
+
+muted=!muted;
+
+document
+.getElementById("muteBtn")
+.classList.toggle("active",muted);
+}
+
+function toggleSpeaker(){
+
+speaker=!speaker;
+
+document
+.getElementById("speakerBtn")
+.classList.toggle("active",speaker);
+}
+
+function attachInfo(){
+
+alert(
+"Photos aur attachments next update mein add karenge 📎"
+);
+}
+
+loadTheme();
+loadMessages();
 </script>
 
 </body>
